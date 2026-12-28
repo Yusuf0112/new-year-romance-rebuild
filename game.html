@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#100b13">
+  <title>New Year Romance — 3D World</title>
+  <link rel="stylesheet" href="css/game.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">NYR<span>.</span></div>
+      <h1>NEW YEAR ROMANCE</h1>
+      <p id="loading-message">Preparing your story...</p>
+      <div class="loading-track"><div id="loading-progress"></div></div>
+      <p id="loading-error"></p>
+    </div>
+  </div>
+
+  <div id="game-hud">
+    <div class="hud-brand">NYR<span>.</span></div>
+    <div class="hud-location">TOWN SQUARE · 11:30 PM</div>
+    <div id="pov-label">POV: YUSUF</div>
+    <a href="index.html" class="exit-button">EXIT</a>
+  </div>
+
+  <div id="mobile-controls">
+    <div id="joystick-area">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+    <button id="run-button">RUN</button>
+    <div class="touch-hint">DRAG RIGHT SIDE TO ROTATE CAMERA</div>
+  </div>
+
+  <div id="desktop-hint">WASD / ARROWS · SHIFT TO RUN · DRAG TO ROTATE CAMERA</div>
+
+  <script type="module" src="js/game-world.js"></script>
+</body>
+</html>
