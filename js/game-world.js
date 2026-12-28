@@ -402,9 +402,9 @@ let joystickX = 0;
 let joystickY = 0;
 let runningTouch = false;
 
-let pitch = 0.28;
-const cameraDistance = 6;
-const cameraHeight = 2.8;
+let pitch = 0.16;
+const cameraDistance = 4;
+const cameraHeight = 1.35;
 
 window.addEventListener("keydown", (event) => {
   keys[event.code] = true;
@@ -657,7 +657,7 @@ function updateCamera(delta) {
 
   const target = new THREE.Vector3(
     position.x,
-    position.y + 1.45,
+    position.y + 1.15,
     position.z
   );
 
@@ -666,13 +666,14 @@ function updateCamera(delta) {
 
   const desired = new THREE.Vector3(
     position.x + Math.sin(yaw) * horizontalDistance,
-    position.y + cameraHeight + Math.sin(pitch) * cameraDistance,
+    position.y + cameraHeight +
+      Math.sin(pitch) * cameraDistance,
     position.z + Math.cos(yaw) * horizontalDistance
   );
 
   camera.position.lerp(
     desired,
-    Math.min(1, delta * 6)
+    Math.min(1, delta * 8)
   );
 
   camera.lookAt(target);
