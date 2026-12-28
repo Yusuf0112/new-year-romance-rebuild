@@ -11,7 +11,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -20,18 +21,25 @@ html, body {
   color: var(--cream);
   font-family: 'DM Sans', sans-serif;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #game-container {
   position: fixed;
   inset: 0;
+  z-index: 0;
+  overflow: hidden;
 }
 
 #game-container canvas {
   display: block;
   width: 100%;
   height: 100%;
+  outline: none;
+  touch-action: none;
 }
+
+/* LOADING */
 
 #loading-screen {
   position: fixed;
@@ -97,7 +105,10 @@ html, body {
   color: #ff9a9a;
   line-height: 1.6;
   overflow-wrap: anywhere;
+  max-width: 100%;
 }
+
+/* HUD */
 
 #game-hud {
   position: fixed;
@@ -142,6 +153,8 @@ html, body {
   pointer-events: auto;
 }
 
+/* DESKTOP CONTROLS */
+
 #desktop-hint {
   position: fixed;
   z-index: 5;
@@ -155,7 +168,10 @@ html, body {
   letter-spacing: 1px;
   white-space: nowrap;
   border: 1px solid #ffffff22;
+  pointer-events: none;
 }
+
+/* MOBILE CONTROLS */
 
 #mobile-controls {
   display: none;
@@ -174,6 +190,7 @@ html, body {
   height: 125px;
   pointer-events: auto;
   touch-action: none;
+  user-select: none;
 }
 
 #joystick-base {
@@ -193,6 +210,7 @@ html, body {
   background: #d7b58b99;
   border: 1px solid #f1e6dc;
   transform: translate(0, 0);
+  pointer-events: none;
 }
 
 #run-button {
@@ -209,6 +227,12 @@ html, body {
   letter-spacing: 1px;
   pointer-events: auto;
   touch-action: none;
+  user-select: none;
+}
+
+#run-button:active {
+  background: #b45a76;
+  transform: scale(.95);
 }
 
 .touch-hint {
@@ -217,7 +241,10 @@ html, body {
   bottom: 15px;
   font-size: 8px;
   color: #ffffffaa;
+  pointer-events: none;
 }
+
+/* RESPONSIVE */
 
 @media (pointer: coarse), (max-width: 700px) {
   #mobile-controls {
@@ -235,5 +262,23 @@ html, body {
 
   .hud-location {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  #joystick-area {
+    left: 16px;
+    width: 110px;
+    height: 110px;
+  }
+
+  #run-button {
+    right: 18px;
+    width: 58px;
+    height: 58px;
+  }
+
+  #pov-label {
+    font-size: 9px;
   }
 }
