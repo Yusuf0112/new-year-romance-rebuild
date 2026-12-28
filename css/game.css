@@ -11,8 +11,7 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html, body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -209,7 +208,6 @@ body {
   border-radius: 50%;
   background: #d7b58b99;
   border: 1px solid #f1e6dc;
-  transform: translate(0, 0);
   pointer-events: none;
 }
 
@@ -244,6 +242,183 @@ body {
   pointer-events: none;
 }
 
+/* INTERACTION PROMPT */
+
+#interaction-prompt {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: 105px;
+  transform: translate(-50%, 12px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: rgba(16, 11, 19, .88);
+  border: 1px solid rgba(215, 181, 139, .5);
+  opacity: 0;
+  visibility: hidden;
+  transition: .25s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#interaction-prompt.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.interaction-key {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#interaction-prompt-text {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* MOBILE INTERACT BUTTON */
+
+#mobile-interact {
+  display: none;
+  position: fixed;
+  z-index: 9;
+  right: 28px;
+  bottom: 135px;
+  min-width: 90px;
+  padding: 13px 15px;
+  border: 1px solid var(--gold);
+  background: rgba(141, 64, 87, .92);
+  color: white;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: .2s ease;
+}
+
+#mobile-interact.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* CINEMATIC DIALOGUE */
+
+#dialogue-panel {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 35px;
+  transform: translate(-50%, 25px);
+  width: min(760px, calc(100% - 40px));
+  padding: 27px 32px 23px;
+  background:
+    linear-gradient(135deg, rgba(35, 22, 31, .97), rgba(16, 11, 19, .97));
+  border: 1px solid rgba(215, 181, 139, .48);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, transform .3s ease, visibility .3s;
+  pointer-events: none;
+}
+
+#dialogue-panel.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.dialogue-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.dialogue-brand {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+}
+
+#dialogue-pov {
+  color: #b9a6b1;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+#dialogue-title {
+  margin-top: 17px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 29px;
+  font-weight: 500;
+  color: var(--cream);
+}
+
+#dialogue-description {
+  margin-top: 3px;
+  color: #b9a6b1;
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+#dialogue-text {
+  min-height: 55px;
+  margin-top: 22px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  line-height: 1.55;
+  color: #f1e6dc;
+}
+
+.dialogue-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+#dialogue-progress {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.dialogue-next {
+  color: #b9a6b1;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+#dialogue-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  border: none;
+  background: transparent;
+  color: #c9b9c1;
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
 /* RESPONSIVE */
 
 @media (pointer: coarse), (max-width: 700px) {
@@ -263,6 +438,39 @@ body {
   .hud-location {
     display: none;
   }
+
+  #interaction-prompt {
+    bottom: 215px;
+  }
+
+  #mobile-interact.visible {
+    display: block;
+  }
+
+  #dialogue-panel {
+    bottom: 15px;
+    width: calc(100% - 24px);
+    padding: 22px 19px 18px;
+  }
+
+  #dialogue-title {
+    font-size: 25px;
+    padding-right: 45px;
+  }
+
+  #dialogue-text {
+    font-size: 19px;
+    min-height: 65px;
+  }
+
+  .dialogue-next {
+    font-size: 8px;
+  }
+
+  #dialogue-close {
+    right: 17px;
+    top: 18px;
+  }
 }
 
 @media (max-width: 380px) {
@@ -280,5 +488,9 @@ body {
 
   #pov-label {
     font-size: 9px;
+  }
+
+  #dialogue-text {
+    font-size: 17px;
   }
 }
