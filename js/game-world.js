@@ -5,6 +5,7 @@ import { loadCharacter } from "./core/asset-loader.js";
 // ==========================================
 // NEW YEAR ROMANCE
 // ANIME CINEMATIC WINTER TOWN
+// SPRINT 06 - ATMOSPHERE UPGRADE
 // ==========================================
 
 const params = new URLSearchParams(location.search);
@@ -25,7 +26,7 @@ document.getElementById("pov-label").textContent =
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x171322);
-scene.fog = new THREE.Fog(0x171322, 30, 100);
+scene.fog = new THREE.FogExp2(0x171322, 0.012);
 
 const camera = new THREE.PerspectiveCamera(
   55,
@@ -70,6 +71,150 @@ scene.add(moon);
 const ambientGlow = new THREE.PointLight(0x8c638d, 18, 40);
 ambientGlow.position.set(0, 8, 0);
 scene.add(ambientGlow);
+
+// ==========================================
+// ATMOSPHERE SYSTEM
+// ==========================================
+
+const atmosphere = {
+  snow: null,
+  snowVelocities: [],
+  stars: null,
+  elapsed: 0
+};
+
+function createSnowfall() {
+  const count = 1400;
+  const positions = new Float32Array(count * 3);
+
+  atmosphere.snowVelocities = [];
+
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 75;
+    positions[i * 3 + 1] = Math.random() * 35;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 75;
+
+    atmosphere.snowVelocities.push({
+      speed: 1.5 + Math.random() * 3,
+      drift: 0.3 + Math.random() * 0.8
+    });
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions, 3)
+  );
+
+  const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.09,
+    transparent: true,
+    opacity: 0.8,
+    sizeAttenuation: true
+  });
+
+  atmosphere.snow = new THREE.Points(geometry, material);
+  scene.add(atmosphere.snow);
+}
+
+function createMoon() {
+  const moonMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(3, 32, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xffe8d1
+    })
+  );
+
+  moonMesh.position.set(-24, 29, -48);
+  scene.add(moonMesh);
+
+  const glow = new THREE.PointLight(
+    0xb9c9ff,
+    45,
+    100
+  );
+
+  glow.position.set(-24, 27, -43);
+  scene.add(glow);
+
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(3.8, 32, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xb9c9ff,
+      transparent: true,
+      opacity: 0.09,
+      side: THREE.BackSide
+    })
+  );
+
+  halo.position.copy(moonMesh.position);
+  scene.add(halo);
+}
+
+function createAtmosphereStars() {
+  const count = 450;
+  const positions = [];
+
+  for (let i = 0; i < count; i++) {
+    positions.push(
+      (Math.random() - 0.5) * 130,
+      20 + Math.random() * 45,
+      (Math.random() - 0.5) * 130
+    );
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+
+  const material = new THREE.PointsMaterial({
+    color: 0xffe8d5,
+    size: 0.16,
+    transparent: true,
+    opacity: 0.8
+  });
+
+  atmosphere.stars = new THREE.Points(geometry, material);
+  scene.add(atmosphere.stars);
+}
+
+function updateAtmosphere(delta) {
+  atmosphere.elapsed += delta;
+
+  if (atmosphere.snow) {
+    const positions =
+      atmosphere.snow.geometry.attributes.position.array;
+
+    for (let i = 0; i < atmosphere.snowVelocities.length; i++) {
+      const velocity = atmosphere.snowVelocities[i];
+      const index = i * 3;
+
+      positions[index + 1] -= velocity.speed * delta;
+
+      positions[index] +=
+        Math.sin(atmosphere.elapsed + i) *
+        velocity.drift * delta;
+
+      if (positions[index + 1] < 0) {
+        positions[index + 1] = 30 + Math.random() * 5;
+        positions[index] = (Math.random() - 0.5) * 75;
+        positions[index + 2] = (Math.random() - 0.5) * 75;
+      }
+    }
+
+    atmosphere.snow.geometry.attributes.position.needsUpdate = true;
+  }
+
+  if (atmosphere.stars) {
+    atmosphere.stars.material.opacity =
+      0.55 + Math.sin(atmosphere.elapsed * 1.5) * 0.2;
+  }
+}
 
 // ==========================================
 // MATERIALS
@@ -217,7 +362,6 @@ function addHouse(x, z, width, height, depth, color) {
   addBox(width + 0.2, 0.3, depth + 0.2,
     trim, x, 0.15, z);
 
-  // Roof
   const roof = new THREE.Mesh(
     new THREE.ConeGeometry(width * 0.78, 3, 4),
     materials.roof
@@ -228,7 +372,6 @@ function addHouse(x, z, width, height, depth, color) {
   roof.castShadow = true;
   scene.add(roof);
 
-  // Snow roof
   const snowRoof = new THREE.Mesh(
     new THREE.ConeGeometry(width * 0.8, 0.35, 4),
     materials.snow
@@ -238,7 +381,6 @@ function addHouse(x, z, width, height, depth, color) {
   snowRoof.rotation.y = Math.PI / 4;
   scene.add(snowRoof);
 
-  // Front door
   addBox(1.1, 2.1, 0.16,
     trim, x, 1.05, z + depth / 2 + 0.1);
 
@@ -253,7 +395,6 @@ function addHouse(x, z, width, height, depth, color) {
     z + depth / 2 + 0.2
   );
 
-  // Windows
   addWindow(
     x - width * 0.28,
     height * 0.55,
@@ -266,7 +407,6 @@ function addHouse(x, z, width, height, depth, color) {
     z + depth / 2 + 0.08
   );
 
-  // Chimney
   addBox(
     0.7, 1.8, 0.7,
     trim,
@@ -423,7 +563,6 @@ function addGarland(x1, x2, y, z) {
 // ==========================================
 
 function buildWorld() {
-  // Ground
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(150, 150),
     materials.ground
@@ -433,14 +572,12 @@ function buildWorld() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Road
   addBox(
     9, 0.12, 100,
     materials.road,
     0, 0.06, 0
   );
 
-  // Town square
   addBox(
     22, 0.16, 22,
     new THREE.MeshStandardMaterial({
@@ -450,7 +587,6 @@ function buildWorld() {
     0, 0.08, 0
   );
 
-  // Sidewalk
   const sidewalk = new THREE.MeshStandardMaterial({
     color: 0x8c8490,
     roughness: 1
@@ -459,7 +595,8 @@ function buildWorld() {
   addBox(2, 0.2, 100, sidewalk, -5.5, 0.1, 0);
   addBox(2, 0.2, 100, sidewalk, 5.5, 0.1, 0);
 
-  // Clock tower
+  // CLOCK TOWER
+
   const towerMaterial = new THREE.MeshStandardMaterial({
     color: 0x69515a,
     roughness: 0.9
@@ -487,7 +624,6 @@ function buildWorld() {
   towerRoof.castShadow = true;
   scene.add(towerRoof);
 
-  // Clock
   const clockFace = new THREE.Mesh(
     new THREE.CircleGeometry(1.2, 48),
     new THREE.MeshStandardMaterial({
@@ -511,7 +647,8 @@ function buildWorld() {
     0.25, 9, -16.87
   );
 
-  // Houses
+  // HOUSES
+
   addHouse(-17, -12, 8, 6, 8, 0x805c68);
   addHouse(17, -12, 8, 7, 8, 0x675b70);
   addHouse(-19, 9, 9, 6, 8, 0x8b685d);
@@ -521,7 +658,8 @@ function buildWorld() {
   addHouse(-28, 23, 9, 8, 8, 0x79677c);
   addHouse(28, 23, 9, 7, 8, 0x80635e);
 
-  // Street lamps
+  // STREET LAMPS
+
   [
     [-8, -8],
     [8, -8],
@@ -533,11 +671,13 @@ function buildWorld() {
     [7, 22]
   ].forEach(([x, z]) => addStreetLamp(x, z));
 
-  // Benches
+  // BENCHES
+
   addBench(-5, 5);
   addBench(5, 5);
 
-  // Trees
+  // TREES
+
   [
     [-12, -15, 7],
     [12, -15, 6],
@@ -553,11 +693,13 @@ function buildWorld() {
     addPineTree(x, z, height);
   });
 
-  // New Year lights
+  // NEW YEAR LIGHTS
+
   addGarland(-7, 7, 5, -8);
   addGarland(-7, 7, 5, 8);
 
-  // Snow patches
+  // SNOW PATCHES
+
   for (let i = 0; i < 65; i++) {
     const snow = new THREE.Mesh(
       new THREE.CircleGeometry(
@@ -578,7 +720,8 @@ function buildWorld() {
     scene.add(snow);
   }
 
-  // Stars
+  // OLD STATIC STARS
+
   const starPositions = [];
 
   for (let i = 0; i < 500; i++) {
@@ -605,6 +748,12 @@ function buildWorld() {
   );
 
   scene.add(stars);
+
+  // SPRINT 06 ATMOSPHERE
+
+  createSnowfall();
+  createMoon();
+  createAtmosphereStars();
 
   console.log("[NYR] Anime cinematic winter town ready.");
 }
@@ -979,6 +1128,7 @@ function animate() {
 
   updatePlayer(delta);
   updateCamera(delta);
+  updateAtmosphere(delta);
 
   renderer.render(scene, camera);
 }
