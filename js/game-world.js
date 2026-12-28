@@ -4,8 +4,7 @@ import { loadCharacter } from "./core/asset-loader.js";
 
 // ==========================================
 // NEW YEAR ROMANCE
-// ANIME CINEMATIC WINTER TOWN
-// SPRINT 06 - ATMOSPHERE UPGRADE
+// SPRINT 07 - CINEMATIC STORY INTERACTION
 // ==========================================
 
 const params = new URLSearchParams(location.search);
@@ -29,10 +28,7 @@ scene.background = new THREE.Color(0x171322);
 scene.fog = new THREE.FogExp2(0x171322, 0.012);
 
 const camera = new THREE.PerspectiveCamera(
-  55,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  180
+  55, window.innerWidth / window.innerHeight, 0.1, 180
 );
 
 const renderer = new THREE.WebGLRenderer({
@@ -54,26 +50,24 @@ container.appendChild(renderer.domElement);
 // LIGHTING
 // ==========================================
 
-scene.add(
-  new THREE.HemisphereLight(0xb9c9ff, 0x352431, 2.1)
-);
+scene.add(new THREE.HemisphereLight(0xb9c9ff, 0x352431, 2.1));
 
-const moon = new THREE.DirectionalLight(0xffd8c2, 2.5);
-moon.position.set(-12, 20, 10);
-moon.castShadow = true;
-moon.shadow.mapSize.set(1024, 1024);
-moon.shadow.camera.left = -35;
-moon.shadow.camera.right = 35;
-moon.shadow.camera.top = 35;
-moon.shadow.camera.bottom = -35;
-scene.add(moon);
+const moonLight = new THREE.DirectionalLight(0xffd8c2, 2.5);
+moonLight.position.set(-12, 20, 10);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(1024, 1024);
+moonLight.shadow.camera.left = -35;
+moonLight.shadow.camera.right = 35;
+moonLight.shadow.camera.top = 35;
+moonLight.shadow.camera.bottom = -35;
+scene.add(moonLight);
 
 const ambientGlow = new THREE.PointLight(0x8c638d, 18, 40);
 ambientGlow.position.set(0, 8, 0);
 scene.add(ambientGlow);
 
 // ==========================================
-// ATMOSPHERE SYSTEM
+// ATMOSPHERE
 // ==========================================
 
 const atmosphere = {
@@ -101,41 +95,34 @@ function createSnowfall() {
   }
 
   const geometry = new THREE.BufferGeometry();
-
   geometry.setAttribute(
     "position",
     new THREE.BufferAttribute(positions, 3)
   );
 
-  const material = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.09,
-    transparent: true,
-    opacity: 0.8,
-    sizeAttenuation: true
-  });
+  atmosphere.snow = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.09,
+      transparent: true,
+      opacity: 0.8
+    })
+  );
 
-  atmosphere.snow = new THREE.Points(geometry, material);
   scene.add(atmosphere.snow);
 }
 
 function createMoon() {
   const moonMesh = new THREE.Mesh(
     new THREE.SphereGeometry(3, 32, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0xffe8d1
-    })
+    new THREE.MeshBasicMaterial({ color: 0xffe8d1 })
   );
 
   moonMesh.position.set(-24, 29, -48);
   scene.add(moonMesh);
 
-  const glow = new THREE.PointLight(
-    0xb9c9ff,
-    45,
-    100
-  );
-
+  const glow = new THREE.PointLight(0xb9c9ff, 45, 100);
   glow.position.set(-24, 27, -43);
   scene.add(glow);
 
@@ -154,10 +141,9 @@ function createMoon() {
 }
 
 function createAtmosphereStars() {
-  const count = 450;
   const positions = [];
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < 450; i++) {
     positions.push(
       (Math.random() - 0.5) * 130,
       20 + Math.random() * 45,
@@ -166,20 +152,21 @@ function createAtmosphereStars() {
   }
 
   const geometry = new THREE.BufferGeometry();
-
   geometry.setAttribute(
     "position",
     new THREE.Float32BufferAttribute(positions, 3)
   );
 
-  const material = new THREE.PointsMaterial({
-    color: 0xffe8d5,
-    size: 0.16,
-    transparent: true,
-    opacity: 0.8
-  });
+  atmosphere.stars = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      color: 0xffe8d5,
+      size: 0.16,
+      transparent: true,
+      opacity: 0.8
+    })
+  );
 
-  atmosphere.stars = new THREE.Points(geometry, material);
   scene.add(atmosphere.stars);
 }
 
@@ -195,7 +182,6 @@ function updateAtmosphere(delta) {
       const index = i * 3;
 
       positions[index + 1] -= velocity.speed * delta;
-
       positions[index] +=
         Math.sin(atmosphere.elapsed + i) *
         velocity.drift * delta;
@@ -222,34 +208,22 @@ function updateAtmosphere(delta) {
 
 const materials = {
   ground: new THREE.MeshStandardMaterial({
-    color: 0x77717c,
-    roughness: 0.95
+    color: 0x77717c, roughness: 0.95
   }),
-
   road: new THREE.MeshStandardMaterial({
-    color: 0x292631,
-    roughness: 0.9
+    color: 0x292631, roughness: 0.9
   }),
-
   roof: new THREE.MeshStandardMaterial({
-    color: 0x302735,
-    roughness: 0.95
+    color: 0x302735, roughness: 0.95
   }),
-
   snow: new THREE.MeshStandardMaterial({
-    color: 0xe3e6ed,
-    roughness: 1
+    color: 0xe3e6ed, roughness: 1
   }),
-
   wood: new THREE.MeshStandardMaterial({
-    color: 0x65404a,
-    roughness: 0.85
+    color: 0x65404a, roughness: 0.85
   }),
-
   metal: new THREE.MeshStandardMaterial({
-    color: 0x292530,
-    metalness: 0.65,
-    roughness: 0.4
+    color: 0x292530, metalness: 0.65, roughness: 0.4
   })
 };
 
@@ -284,22 +258,9 @@ function addSphere(radius, material, x, y, z) {
   return mesh;
 }
 
-function addCylinder(
-  radiusTop,
-  radiusBottom,
-  height,
-  material,
-  x,
-  y,
-  z
-) {
+function addCylinder(rt, rb, height, material, x, y, z) {
   const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-      radiusTop,
-      radiusBottom,
-      height,
-      10
-    ),
+    new THREE.CylinderGeometry(rt, rb, height, 10),
     material
   );
 
@@ -312,55 +273,29 @@ function addCylinder(
 }
 
 // ==========================================
-// WINDOWS
+// BUILDING DETAILS
 // ==========================================
 
 function addWindow(x, y, z, width = 1, height = 1.25) {
-  const frame = new THREE.MeshStandardMaterial({
-    color: 0x49313b,
-    roughness: 0.8
-  });
-
+  const frame = new THREE.MeshStandardMaterial({ color: 0x49313b });
   const glass = new THREE.MeshStandardMaterial({
     color: 0xffd49a,
     emissive: 0xffa84e,
-    emissiveIntensity: 1.8,
-    roughness: 0.4
+    emissiveIntensity: 1.8
   });
 
-  addBox(width + 0.18, height + 0.18, 0.12,
-    frame, x, y, z);
-
-  addBox(width, height, 0.08,
-    glass, x, y, z + 0.08);
-
-  addBox(0.07, height, 0.1,
-    frame, x, y, z + 0.14);
-
-  addBox(width, 0.07, 0.1,
-    frame, x, y, z + 0.14);
+  addBox(width + 0.18, height + 0.18, 0.12, frame, x, y, z);
+  addBox(width, height, 0.08, glass, x, y, z + 0.08);
+  addBox(0.07, height, 0.1, frame, x, y, z + 0.14);
+  addBox(width, 0.07, 0.1, frame, x, y, z + 0.14);
 }
 
-// ==========================================
-// HOUSES
-// ==========================================
-
 function addHouse(x, z, width, height, depth, color) {
-  const wall = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.9
-  });
+  const wall = new THREE.MeshStandardMaterial({ color });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x382a35 });
 
-  const trim = new THREE.MeshStandardMaterial({
-    color: 0x382a35,
-    roughness: 0.8
-  });
-
-  addBox(width, height, depth,
-    wall, x, height / 2, z);
-
-  addBox(width + 0.2, 0.3, depth + 0.2,
-    trim, x, 0.15, z);
+  addBox(width, height, depth, wall, x, height / 2, z);
+  addBox(width + 0.2, 0.3, depth + 0.2, trim, x, 0.15, z);
 
   const roof = new THREE.Mesh(
     new THREE.ConeGeometry(width * 0.78, 3, 4),
@@ -381,68 +316,33 @@ function addHouse(x, z, width, height, depth, color) {
   snowRoof.rotation.y = Math.PI / 4;
   scene.add(snowRoof);
 
-  addBox(1.1, 2.1, 0.16,
-    trim, x, 1.05, z + depth / 2 + 0.1);
+  addBox(1.1, 2.1, 0.16, trim, x, 1.05, z + depth / 2 + 0.1);
 
   addSphere(
     0.07,
-    new THREE.MeshStandardMaterial({
-      color: 0xd8b276,
-      metalness: 0.7
-    }),
-    x + 0.35,
-    1.05,
-    z + depth / 2 + 0.2
+    new THREE.MeshStandardMaterial({ color: 0xd8b276 }),
+    x + 0.35, 1.05, z + depth / 2 + 0.2
   );
 
-  addWindow(
-    x - width * 0.28,
-    height * 0.55,
-    z + depth / 2 + 0.08
-  );
+  addWindow(x - width * 0.28, height * 0.55, z + depth / 2 + 0.08);
+  addWindow(x + width * 0.28, height * 0.55, z + depth / 2 + 0.08);
 
-  addWindow(
-    x + width * 0.28,
-    height * 0.55,
-    z + depth / 2 + 0.08
+  addBox(
+    0.7, 1.8, 0.7, trim,
+    x + width * 0.28, height + 2.1, z - 0.3
   );
 
   addBox(
-    0.7, 1.8, 0.7,
-    trim,
-    x + width * 0.28,
-    height + 2.1,
-    z - 0.3
-  );
-
-  addBox(
-    0.9, 0.2, 0.9,
-    materials.snow,
-    x + width * 0.28,
-    height + 3,
-    z - 0.3
+    0.9, 0.2, 0.9, materials.snow,
+    x + width * 0.28, height + 3, z - 0.3
   );
 }
 
-// ==========================================
-// PINE TREES
-// ==========================================
-
 function addPineTree(x, z, height = 5) {
-  const trunk = new THREE.MeshStandardMaterial({
-    color: 0x49352f
-  });
+  const trunk = new THREE.MeshStandardMaterial({ color: 0x49352f });
+  const leaves = new THREE.MeshStandardMaterial({ color: 0x244b45 });
 
-  const leaves = new THREE.MeshStandardMaterial({
-    color: 0x244b45,
-    roughness: 1
-  });
-
-  addCylinder(
-    0.18, 0.25, height * 0.35,
-    trunk,
-    x, height * 0.175, z
-  );
+  addCylinder(0.18, 0.25, height * 0.35, trunk, x, height * 0.175, z);
 
   for (let i = 0; i < 3; i++) {
     const radius = height * (0.35 - i * 0.075);
@@ -468,28 +368,10 @@ function addPineTree(x, z, height = 5) {
   }
 }
 
-// ==========================================
-// STREET LAMPS
-// ==========================================
-
 function addStreetLamp(x, z) {
-  addCylinder(
-    0.07, 0.1, 3.2,
-    materials.metal,
-    x, 1.6, z
-  );
-
-  addBox(
-    0.75, 0.1, 0.1,
-    materials.metal,
-    x, 3.1, z
-  );
-
-  addBox(
-    0.55, 0.65, 0.55,
-    materials.metal,
-    x + 0.3, 2.75, z
-  );
+  addCylinder(0.07, 0.1, 3.2, materials.metal, x, 1.6, z);
+  addBox(0.75, 0.1, 0.1, materials.metal, x, 3.1, z);
+  addBox(0.55, 0.65, 0.55, materials.metal, x + 0.3, 2.75, z);
 
   const glow = new THREE.MeshStandardMaterial({
     color: 0xffd49c,
@@ -499,48 +381,21 @@ function addStreetLamp(x, z) {
 
   addSphere(0.2, glow, x + 0.3, 2.75, z);
 
-  const light = new THREE.PointLight(
-    0xffbd80,
-    2.2,
-    9
-  );
-
+  const light = new THREE.PointLight(0xffbd80, 2.2, 9);
   light.position.set(x + 0.3, 2.7, z);
   scene.add(light);
 }
 
-// ==========================================
-// BENCH
-// ==========================================
-
 function addBench(x, z) {
-  addBox(2.4, 0.16, 0.65,
-    materials.wood, x, 0.65, z);
-
-  addBox(2.4, 0.15, 0.16,
-    materials.wood, x, 1.1, z - 0.23);
-
-  addBox(2.4, 0.15, 0.16,
-    materials.wood, x, 1.1, z + 0.23);
-
-  addBox(0.14, 0.7, 0.14,
-    materials.metal, x - 0.9, 0.35, z);
-
-  addBox(0.14, 0.7, 0.14,
-    materials.metal, x + 0.9, 0.35, z);
+  addBox(2.4, 0.16, 0.65, materials.wood, x, 0.65, z);
+  addBox(2.4, 0.15, 0.16, materials.wood, x, 1.1, z - 0.23);
+  addBox(2.4, 0.15, 0.16, materials.wood, x, 1.1, z + 0.23);
+  addBox(0.14, 0.7, 0.14, materials.metal, x - 0.9, 0.35, z);
+  addBox(0.14, 0.7, 0.14, materials.metal, x + 0.9, 0.35, z);
 }
 
-// ==========================================
-// NEW YEAR GARLAND
-// ==========================================
-
 function addGarland(x1, x2, y, z) {
-  const colors = [
-    0xffc16e,
-    0xe98b9f,
-    0x8ac7c1,
-    0xffe7bd
-  ];
+  const colors = [0xffc16e, 0xe98b9f, 0x8ac7c1, 0xffe7bd];
 
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
@@ -548,215 +403,287 @@ function addGarland(x1, x2, y, z) {
     const drop = Math.sin(t * Math.PI) * 0.8;
     const color = colors[i % colors.length];
 
-    const bulbMaterial = new THREE.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 2
-    });
-
-    addSphere(0.09, bulbMaterial, x, y - drop, z);
+    addSphere(
+      0.09,
+      new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 2
+      }),
+      x, y - drop, z
+    );
   }
 }
 
 // ==========================================
-// WORLD BUILDING
+// STORY OBJECTS
 // ==========================================
 
-function buildWorld() {
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(150, 150),
-    materials.ground
-  );
+const interactables = [];
 
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+function registerInteraction(id, title, description, x, z, radius, dialogue) {
+  interactables.push({
+    id,
+    title,
+    description,
+    position: new THREE.Vector3(x, 0, z),
+    radius,
+    dialogue,
+    completed: false
+  });
+}
 
-  addBox(
-    9, 0.12, 100,
-    materials.road,
-    0, 0.06, 0
-  );
-
-  addBox(
-    22, 0.16, 22,
-    new THREE.MeshStandardMaterial({
-      color: 0x514c57,
-      roughness: 0.9
-    }),
-    0, 0.08, 0
-  );
-
-  const sidewalk = new THREE.MeshStandardMaterial({
-    color: 0x8c8490,
-    roughness: 1
+function createHotChocolate(x, z) {
+  const cupMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf0dfd0,
+    roughness: 0.35
   });
 
-  addBox(2, 0.2, 100, sidewalk, -5.5, 0.1, 0);
-  addBox(2, 0.2, 100, sidewalk, 5.5, 0.1, 0);
+  const cocoaMaterial = new THREE.MeshStandardMaterial({
+    color: 0x4a241e,
+    roughness: 0.4
+  });
 
-  // CLOCK TOWER
+  addCylinder(0.16, 0.13, 0.25, cupMaterial, x, 0.87, z);
+  addCylinder(0.125, 0.125, 0.015, cocoaMaterial, x, 1.005, z);
 
-  const towerMaterial = new THREE.MeshStandardMaterial({
-    color: 0x69515a,
+  const handle = new THREE.Mesh(
+    new THREE.TorusGeometry(0.09, 0.025, 8, 16),
+    cupMaterial
+  );
+
+  handle.position.set(x + 0.15, 0.88, z);
+  scene.add(handle);
+
+  const steamMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.45
+  });
+
+  for (let i = 0; i < 3; i++) {
+    const steam = new THREE.Mesh(
+      new THREE.TorusGeometry(0.045, 0.008, 6, 12),
+      steamMaterial
+    );
+
+    steam.position.set(x + (i - 1) * 0.04, 1.12 + i * 0.07, z);
+    steam.rotation.x = Math.PI / 2;
+    scene.add(steam);
+  }
+}
+
+function createLetter(x, z) {
+  const paper = new THREE.MeshStandardMaterial({
+    color: 0xe8d8bd,
     roughness: 0.9
   });
 
-  addBox(
-    4, 13, 4,
-    towerMaterial,
-    0, 6.5, -19
+  const letter = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.025, 0.42),
+    paper
   );
 
-  addBox(
-    4.5, 0.3, 4.5,
-    materials.roof,
-    0, 12.9, -19
-  );
+  letter.position.set(x, 0.79, z);
+  letter.rotation.y = -0.2;
+  letter.castShadow = true;
+  scene.add(letter);
 
-  const towerRoof = new THREE.Mesh(
-    new THREE.ConeGeometry(3.3, 4, 4),
-    materials.roof
-  );
-
-  towerRoof.position.set(0, 15, -19);
-  towerRoof.rotation.y = Math.PI / 4;
-  towerRoof.castShadow = true;
-  scene.add(towerRoof);
-
-  const clockFace = new THREE.Mesh(
-    new THREE.CircleGeometry(1.2, 48),
-    new THREE.MeshStandardMaterial({
-      color: 0xf2dfbd,
-      roughness: 0.6
-    })
-  );
-
-  clockFace.position.set(0, 9, -16.94);
-  scene.add(clockFace);
-
-  addBox(
-    0.08, 0.75, 0.05,
-    materials.roof,
-    0, 9.2, -16.88
-  );
-
-  addBox(
-    0.65, 0.08, 0.05,
-    materials.roof,
-    0.25, 9, -16.87
-  );
-
-  // HOUSES
-
-  addHouse(-17, -12, 8, 6, 8, 0x805c68);
-  addHouse(17, -12, 8, 7, 8, 0x675b70);
-  addHouse(-19, 9, 9, 6, 8, 0x8b685d);
-  addHouse(19, 9, 9, 7, 8, 0x6c626f);
-  addHouse(-27, -25, 8, 7, 8, 0x786174);
-  addHouse(27, -25, 8, 6, 8, 0x92705e);
-  addHouse(-28, 23, 9, 8, 8, 0x79677c);
-  addHouse(28, 23, 9, 7, 8, 0x80635e);
-
-  // STREET LAMPS
-
-  [
-    [-8, -8],
-    [8, -8],
-    [-8, 8],
-    [8, 8],
-    [-7, -22],
-    [7, -22],
-    [-7, 22],
-    [7, 22]
-  ].forEach(([x, z]) => addStreetLamp(x, z));
-
-  // BENCHES
-
-  addBench(-5, 5);
-  addBench(5, 5);
-
-  // TREES
-
-  [
-    [-12, -15, 7],
-    [12, -15, 6],
-    [-13, 15, 7],
-    [13, 15, 7],
-    [-25, -10, 8],
-    [25, -10, 8],
-    [-25, 15, 7],
-    [25, 15, 8],
-    [-10, 28, 6],
-    [10, 28, 6]
-  ].forEach(([x, z, height]) => {
-    addPineTree(x, z, height);
+  const seal = new THREE.MeshStandardMaterial({
+    color: 0x8d4057,
+    roughness: 0.6
   });
 
-  // NEW YEAR LIGHTS
-
-  addGarland(-7, 7, 5, -8);
-  addGarland(-7, 7, 5, 8);
-
-  // SNOW PATCHES
-
-  for (let i = 0; i < 65; i++) {
-    const snow = new THREE.Mesh(
-      new THREE.CircleGeometry(
-        0.5 + Math.random() * 1.2,
-        14
-      ),
-      materials.snow
-    );
-
-    snow.rotation.x = -Math.PI / 2;
-
-    snow.position.set(
-      (Math.random() - 0.5) * 65,
-      0.17,
-      (Math.random() - 0.5) * 65
-    );
-
-    scene.add(snow);
-  }
-
-  // OLD STATIC STARS
-
-  const starPositions = [];
-
-  for (let i = 0; i < 500; i++) {
-    starPositions.push(
-      (Math.random() - 0.5) * 130,
-      15 + Math.random() * 50,
-      (Math.random() - 0.5) * 130
-    );
-  }
-
-  const starGeometry = new THREE.BufferGeometry();
-
-  starGeometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(starPositions, 3)
-  );
-
-  const stars = new THREE.Points(
-    starGeometry,
-    new THREE.PointsMaterial({
-      color: 0xffe7d0,
-      size: 0.13
-    })
-  );
-
-  scene.add(stars);
-
-  // SPRINT 06 ATMOSPHERE
-
-  createSnowfall();
-  createMoon();
-  createAtmosphereStars();
-
-  console.log("[NYR] Anime cinematic winter town ready.");
+  addSphere(0.055, seal, x, 0.81, z);
 }
+
+// ==========================================
+// STORY DIALOGUE
+// ==========================================
+
+const story = {
+  bench: {
+    yusuf: [
+      "Aku masih ingat tempat ini.",
+      "Dulu, kami sering duduk di sini setelah berjalan mengelilingi kota.",
+      "Empat tahun berlalu... dan bangku ini masih ada.",
+      "Entah apakah Sall masih mengingatnya."
+    ],
+    sall: [
+      "Bangku ini...",
+      "Dulu, ada seseorang yang selalu duduk di sebelahku.",
+      "Aku pernah berpikir kami akan kembali ke sini bersama.",
+      "Ternyata waktu berjalan lebih cepat dari yang kukira."
+    ]
+  },
+
+  cocoa: {
+    yusuf: [
+      "Hot chocolate. Minuman favorit Sall.",
+      "Dulu aku selalu membelikannya satu saat udara mulai dingin.",
+      "Aku bahkan masih ingat bagaimana dia meniup permukaannya sebelum minum.",
+      "Hal-hal kecil ternyata sulit dilupakan."
+    ],
+    sall: [
+      "Hot chocolate...",
+      "Yusuf selalu ingat kalau aku tidak suka minuman yang terlalu panas.",
+      "Kadang aku bertanya-tanya apakah dia masih mengingat hal sekecil itu.",
+      "Atau mungkin hanya aku yang belum benar-benar melupakannya."
+    ]
+  },
+
+  letter: {
+    yusuf: [
+      "Surat yang tidak pernah kukirim.",
+      "Aku menulisnya sebelum pergi empat tahun lalu.",
+      "Ada banyak hal yang seharusnya kujelaskan kepadanya.",
+      "Aku pikir diam adalah cara terbaik untuk melindunginya.",
+      "Mungkin justru diamlah yang paling menyakitinya."
+    ],
+    sall: [
+      "Surat ini...",
+      "Apa mungkin ini ada hubungannya dengan kepergiannya?",
+      "Selama ini aku hanya punya pertanyaan tanpa jawaban.",
+      "Aku ingin tahu kenapa dia pergi tanpa mengatakan apa pun."
+    ]
+  },
+
+  clock: {
+    yusuf: [
+      "Jam menara kota.",
+      "Sebentar lagi tahun baru.",
+      "Tiket keretaku menunjukkan pukul enam pagi.",
+      "Aku hanya punya malam ini untuk menentukan apa yang harus kulakukan."
+    ],
+    sall: [
+      "Sebentar lagi tahun baru.",
+      "Nenek selalu bilang, malam pergantian tahun adalah waktu untuk membuat janji baru.",
+      "Tapi ada satu janji lama yang masih ingin kutepati.",
+      "Aku berharap malam ini membawa sebuah jawaban."
+    ]
+  }
+};
+
+// ==========================================
+// INTERACTION UI
+// ==========================================
+
+const interactionPrompt = document.createElement("div");
+interactionPrompt.id = "interaction-prompt";
+interactionPrompt.innerHTML = `
+  <span class="interaction-key">E</span>
+  <span id="interaction-prompt-text">INTERACT</span>
+`;
+
+document.body.appendChild(interactionPrompt);
+
+const dialoguePanel = document.createElement("div");
+dialoguePanel.id = "dialogue-panel";
+dialoguePanel.innerHTML = `
+  <div class="dialogue-topline">
+    <span class="dialogue-brand">NEW YEAR ROMANCE</span>
+    <span id="dialogue-pov"></span>
+  </div>
+  <div id="dialogue-title"></div>
+  <div id="dialogue-description"></div>
+  <div id="dialogue-text"></div>
+  <div class="dialogue-bottom">
+    <span id="dialogue-progress"></span>
+    <span class="dialogue-next">E / TAP TO CONTINUE</span>
+  </div>
+  <button id="dialogue-close" type="button">CLOSE ×</button>
+`;
+
+document.body.appendChild(dialoguePanel);
+
+const mobileInteract = document.createElement("button");
+mobileInteract.id = "mobile-interact";
+mobileInteract.type = "button";
+mobileInteract.textContent = "INTERACT";
+document.body.appendChild(mobileInteract);
+
+const promptText = document.getElementById("interaction-prompt-text");
+const dialogueTitle = document.getElementById("dialogue-title");
+const dialogueDescription = document.getElementById("dialogue-description");
+const dialogueText = document.getElementById("dialogue-text");
+const dialogueProgress = document.getElementById("dialogue-progress");
+const dialoguePOV = document.getElementById("dialogue-pov");
+const dialogueClose = document.getElementById("dialogue-close");
+
+let nearbyInteraction = null;
+let activeDialogue = null;
+let dialogueIndex = 0;
+
+function showPrompt(interaction) {
+  promptText.textContent = interaction.title.toUpperCase();
+  interactionPrompt.classList.add("visible");
+  mobileInteract.classList.add("visible");
+}
+
+function hidePrompt() {
+  interactionPrompt.classList.remove("visible");
+  mobileInteract.classList.remove("visible");
+}
+
+function openDialogue(interaction) {
+  if (activeDialogue) return;
+
+  activeDialogue = interaction;
+  dialogueIndex = 0;
+
+  hidePrompt();
+
+  dialogueTitle.textContent = interaction.title;
+  dialogueDescription.textContent = interaction.description;
+  dialoguePOV.textContent = `POV: ${pov.toUpperCase()}`;
+
+  dialoguePanel.classList.add("visible");
+
+  renderDialogueLine();
+}
+
+function renderDialogueLine() {
+  if (!activeDialogue) return;
+
+  const lines = activeDialogue.dialogue[pov];
+
+  dialogueText.textContent = lines[dialogueIndex];
+
+  dialogueProgress.textContent =
+    `${String(dialogueIndex + 1).padStart(2, "0")} / ${String(lines.length).padStart(2, "0")}`;
+}
+
+function advanceDialogue() {
+  if (!activeDialogue) return;
+
+  const lines = activeDialogue.dialogue[pov];
+
+  if (dialogueIndex < lines.length - 1) {
+    dialogueIndex++;
+    renderDialogueLine();
+  } else {
+    closeDialogue();
+  }
+}
+
+function closeDialogue() {
+  activeDialogue = null;
+  dialoguePanel.classList.remove("visible");
+}
+
+dialogueClose.addEventListener("click", closeDialogue);
+
+dialoguePanel.addEventListener("click", (event) => {
+  if (event.target === dialoguePanel) return;
+});
+
+mobileInteract.addEventListener("click", () => {
+  if (activeDialogue) {
+    advanceDialogue();
+  } else if (nearbyInteraction) {
+    openDialogue(nearbyInteraction);
+  }
+});
 
 // ==========================================
 // CHARACTER SYSTEM
@@ -812,9 +739,7 @@ function chooseAnimation(type) {
 
   if (currentAction === nextAction) return;
 
-  if (currentAction) {
-    currentAction.fadeOut(0.2);
-  }
+  if (currentAction) currentAction.fadeOut(0.2);
 
   nextAction.reset().fadeIn(0.2).play();
   currentAction = nextAction;
@@ -863,10 +788,20 @@ const cameraHeight = 1.35;
 window.addEventListener("keydown", (event) => {
   keys[event.code] = true;
 
-  if (
-    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)
-  ) {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
     event.preventDefault();
+  }
+
+  if (event.code === "KeyE" && !event.repeat) {
+    if (activeDialogue) {
+      advanceDialogue();
+    } else if (nearbyInteraction) {
+      openDialogue(nearbyInteraction);
+    }
+  }
+
+  if (event.code === "Escape" && activeDialogue) {
+    closeDialogue();
   }
 });
 
@@ -894,6 +829,7 @@ let lastPointerY = 0;
 
 renderer.domElement.addEventListener("pointerdown", (event) => {
   if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (activeDialogue) return;
 
   dragging = true;
   lastPointerX = event.clientX;
@@ -903,7 +839,7 @@ renderer.domElement.addEventListener("pointerdown", (event) => {
 });
 
 renderer.domElement.addEventListener("pointermove", (event) => {
-  if (!dragging) return;
+  if (!dragging || activeDialogue) return;
 
   const dx = event.clientX - lastPointerX;
   const dy = event.clientY - lastPointerY;
@@ -937,8 +873,9 @@ const joystickKnob = document.getElementById("joystick-knob");
 let joystickPointer = null;
 
 function updateJoystick(event) {
-  const rect = joystickArea.getBoundingClientRect();
+  if (activeDialogue) return;
 
+  const rect = joystickArea.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.top + rect.height / 2;
 
@@ -956,8 +893,7 @@ function updateJoystick(event) {
   joystickX = dx / max;
   joystickY = dy / max;
 
-  joystickKnob.style.transform =
-    `translate(${dx}px, ${dy}px)`;
+  joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
 function releaseJoystick() {
@@ -968,7 +904,7 @@ function releaseJoystick() {
 }
 
 joystickArea.addEventListener("pointerdown", (event) => {
-  if (joystickPointer !== null) return;
+  if (joystickPointer !== null || activeDialogue) return;
 
   joystickPointer = event.pointerId;
   joystickArea.setPointerCapture(event.pointerId);
@@ -976,9 +912,7 @@ joystickArea.addEventListener("pointerdown", (event) => {
 });
 
 joystickArea.addEventListener("pointermove", (event) => {
-  if (event.pointerId === joystickPointer) {
-    updateJoystick(event);
-  }
+  if (event.pointerId === joystickPointer) updateJoystick(event);
 });
 
 joystickArea.addEventListener("pointerup", releaseJoystick);
@@ -992,6 +926,8 @@ joystickArea.addEventListener("lostpointercapture", releaseJoystick);
 const runButton = document.getElementById("run-button");
 
 runButton.addEventListener("pointerdown", (event) => {
+  if (activeDialogue) return;
+
   runningTouch = true;
   runButton.setPointerCapture(event.pointerId);
 });
@@ -1015,7 +951,7 @@ runButton.addEventListener("lostpointercapture", () => {
 const clock = new THREE.Clock();
 
 function updatePlayer(delta) {
-  if (!activeCharacter) return;
+  if (!activeCharacter || activeDialogue) return;
 
   const model = activeCharacter.model;
 
@@ -1033,40 +969,21 @@ function updatePlayer(delta) {
   const moving = input.length() > 0.12;
 
   const running =
-    keys.ShiftLeft ||
-    keys.ShiftRight ||
-    runningTouch;
+    keys.ShiftLeft || keys.ShiftRight || runningTouch;
 
   if (moving) {
     input.normalize();
 
-    const direction = new THREE.Vector3(
-      input.x,
-      0,
-      input.y
-    );
-
-    direction.applyAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      yaw
-    );
+    const direction = new THREE.Vector3(input.x, 0, input.y);
+    direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
 
     const speed = running ? 5 : 2.5;
-
     model.position.addScaledVector(direction, speed * delta);
 
-    const targetRotation = Math.atan2(
-      direction.x,
-      direction.z
-    );
-
+    const targetRotation = Math.atan2(direction.x, direction.z);
     let difference = targetRotation - model.rotation.y;
 
-    difference = Math.atan2(
-      Math.sin(difference),
-      Math.cos(difference)
-    );
-
+    difference = Math.atan2(Math.sin(difference), Math.cos(difference));
     model.rotation.y += difference * Math.min(1, 10 * delta);
 
     chooseAnimation(running ? "run" : "walk");
@@ -1078,6 +995,40 @@ function updatePlayer(delta) {
   model.position.z = THREE.MathUtils.clamp(model.position.z, -35, 35);
 
   if (activeMixer) activeMixer.update(delta);
+}
+
+// ==========================================
+// INTERACTION DETECTION
+// ==========================================
+
+function updateInteractions() {
+  if (!activeCharacter || activeDialogue) {
+    nearbyInteraction = null;
+    hidePrompt();
+    return;
+  }
+
+  const playerPosition = activeCharacter.model.position;
+
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  for (const item of interactables) {
+    const distance = playerPosition.distanceTo(item.position);
+
+    if (distance <= item.radius && distance < nearestDistance) {
+      nearest = item;
+      nearestDistance = distance;
+    }
+  }
+
+  nearbyInteraction = nearest;
+
+  if (nearest) {
+    showPrompt(nearest);
+  } else {
+    hidePrompt();
+  }
 }
 
 // ==========================================
@@ -1095,22 +1046,170 @@ function updateCamera(delta) {
     position.z
   );
 
-  const horizontalDistance =
-    Math.cos(pitch) * cameraDistance;
+  const horizontalDistance = Math.cos(pitch) * cameraDistance;
 
   const desired = new THREE.Vector3(
     position.x + Math.sin(yaw) * horizontalDistance,
-    position.y + cameraHeight +
-      Math.sin(pitch) * cameraDistance,
+    position.y + cameraHeight + Math.sin(pitch) * cameraDistance,
     position.z + Math.cos(yaw) * horizontalDistance
   );
 
-  camera.position.lerp(
-    desired,
-    Math.min(1, delta * 8)
+  camera.position.lerp(desired, Math.min(1, delta * 8));
+  camera.lookAt(target);
+}
+
+// ==========================================
+// WORLD BUILDING
+// ==========================================
+
+function buildWorld() {
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(150, 150),
+    materials.ground
   );
 
-  camera.lookAt(target);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  addBox(9, 0.12, 100, materials.road, 0, 0.06, 0);
+
+  addBox(
+    22, 0.16, 22,
+    new THREE.MeshStandardMaterial({ color: 0x514c57 }),
+    0, 0.08, 0
+  );
+
+  const sidewalk = new THREE.MeshStandardMaterial({ color: 0x8c8490 });
+
+  addBox(2, 0.2, 100, sidewalk, -5.5, 0.1, 0);
+  addBox(2, 0.2, 100, sidewalk, 5.5, 0.1, 0);
+
+  // CLOCK TOWER
+
+  const towerMaterial = new THREE.MeshStandardMaterial({ color: 0x69515a });
+
+  addBox(4, 13, 4, towerMaterial, 0, 6.5, -19);
+  addBox(4.5, 0.3, 4.5, materials.roof, 0, 12.9, -19);
+
+  const towerRoof = new THREE.Mesh(
+    new THREE.ConeGeometry(3.3, 4, 4),
+    materials.roof
+  );
+
+  towerRoof.position.set(0, 15, -19);
+  towerRoof.rotation.y = Math.PI / 4;
+  scene.add(towerRoof);
+
+  const clockFace = new THREE.Mesh(
+    new THREE.CircleGeometry(1.2, 48),
+    new THREE.MeshStandardMaterial({ color: 0xf2dfbd })
+  );
+
+  clockFace.position.set(0, 9, -16.94);
+  scene.add(clockFace);
+
+  addBox(0.08, 0.75, 0.05, materials.roof, 0, 9.2, -16.88);
+  addBox(0.65, 0.08, 0.05, materials.roof, 0.25, 9, -16.87);
+
+  // HOUSES
+
+  addHouse(-17, -12, 8, 6, 8, 0x805c68);
+  addHouse(17, -12, 8, 7, 8, 0x675b70);
+  addHouse(-19, 9, 9, 6, 8, 0x8b685d);
+  addHouse(19, 9, 9, 7, 8, 0x6c626f);
+  addHouse(-27, -25, 8, 7, 8, 0x786174);
+  addHouse(27, -25, 8, 6, 8, 0x92705e);
+  addHouse(-28, 23, 9, 8, 8, 0x79677c);
+  addHouse(28, 23, 9, 7, 8, 0x80635e);
+
+  // LAMPS
+
+  [
+    [-8, -8], [8, -8], [-8, 8], [8, 8],
+    [-7, -22], [7, -22], [-7, 22], [7, 22]
+  ].forEach(([x, z]) => addStreetLamp(x, z));
+
+  // BENCHES
+
+  addBench(-5, 5);
+  addBench(5, 5);
+
+  // STORY OBJECTS
+
+  createHotChocolate(-4.4, 5);
+  createLetter(4.5, 5);
+
+  registerInteraction(
+    "bench",
+    "The Old Park Bench",
+    "A familiar place beneath the winter sky.",
+    -5, 5, 3.2,
+    story.bench
+  );
+
+  registerInteraction(
+    "cocoa",
+    "A Cup of Hot Chocolate",
+    "A little warmth on a freezing night.",
+    -4.4, 5, 2.5,
+    story.cocoa
+  );
+
+  registerInteraction(
+    "letter",
+    "The Unsent Letter",
+    "Some words were never given a chance to be heard.",
+    4.5, 5, 2.5,
+    story.letter
+  );
+
+  registerInteraction(
+    "clock",
+    "The Clock Tower",
+    "The final moments of the year are approaching.",
+    0, -16, 4,
+    story.clock
+  );
+
+  // TREES
+
+  [
+    [-12, -15, 7], [12, -15, 6],
+    [-13, 15, 7], [13, 15, 7],
+    [-25, -10, 8], [25, -10, 8],
+    [-25, 15, 7], [25, 15, 8],
+    [-10, 28, 6], [10, 28, 6]
+  ].forEach(([x, z, height]) => addPineTree(x, z, height));
+
+  // NEW YEAR LIGHTS
+
+  addGarland(-7, 7, 5, -8);
+  addGarland(-7, 7, 5, 8);
+
+  // SNOW PATCHES
+
+  for (let i = 0; i < 65; i++) {
+    const snow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.5 + Math.random() * 1.2, 14),
+      materials.snow
+    );
+
+    snow.rotation.x = -Math.PI / 2;
+    snow.position.set(
+      (Math.random() - 0.5) * 65,
+      0.17,
+      (Math.random() - 0.5) * 65
+    );
+
+    scene.add(snow);
+  }
+
+  createSnowfall();
+  createMoon();
+  createAtmosphereStars();
+
+  console.log("[NYR] Winter town and story objects ready.");
 }
 
 // ==========================================
@@ -1129,6 +1228,7 @@ function animate() {
   updatePlayer(delta);
   updateCamera(delta);
   updateAtmosphere(delta);
+  updateInteractions();
 
   renderer.render(scene, camera);
 }
@@ -1147,20 +1247,12 @@ async function startGame() {
     loadingMessage.textContent = "Loading Yusuf...";
     loadingProgress.style.width = "35%";
 
-    await loadGLB(
-      "yusuf",
-      "./assets/characters/yusuf.glb",
-      1.8
-    );
+    await loadGLB("yusuf", "./assets/characters/yusuf.glb", 1.8);
 
     loadingMessage.textContent = "Loading Sall...";
     loadingProgress.style.width = "65%";
 
-    await loadGLB(
-      "sall",
-      "./assets/characters/sall.glb",
-      1.65
-    );
+    await loadGLB("sall", "./assets/characters/sall.glb", 1.65);
 
     loadingMessage.textContent = "Preparing your perspective...";
     loadingProgress.style.width = "90%";
@@ -1185,9 +1277,7 @@ async function startGame() {
     console.error("[NYR] Game initialization failed:", error);
 
     loadingMessage.textContent = "Unable to start the game.";
-    loadingError.textContent =
-      error.message || "Unknown loading error.";
-
+    loadingError.textContent = error.message || "Unknown loading error.";
     loadingProgress.style.width = "100%";
   }
 }
