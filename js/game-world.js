@@ -3,11 +3,10 @@ import * as THREE from "three";
 import { loadCharacter } from "./core/asset-loader.js";
 
 // ==========================================
-// NEW YEAR ROMANCE — GAME WORLD
-// Sprint 02: 3D Character Integration
+// NEW YEAR ROMANCE
+// ANIME CINEMATIC WINTER TOWN
 // ==========================================
 
-// GAME CONFIGURATION
 const params = new URLSearchParams(location.search);
 const pov = params.get("pov") === "sall" ? "sall" : "yusuf";
 
@@ -20,15 +19,19 @@ const loadingError = document.getElementById("loading-error");
 document.getElementById("pov-label").textContent =
   `POV: ${pov.toUpperCase()}`;
 
+// ==========================================
+// SCENE
+// ==========================================
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x171322);
-scene.fog = new THREE.Fog(0x171322, 25, 90);
+scene.fog = new THREE.Fog(0x171322, 30, 100);
 
 const camera = new THREE.PerspectiveCamera(
   55,
   window.innerWidth / window.innerHeight,
   0.1,
-  150
+  180
 );
 
 const renderer = new THREE.WebGLRenderer({
@@ -46,7 +49,10 @@ renderer.toneMappingExposure = 1.15;
 
 container.appendChild(renderer.domElement);
 
+// ==========================================
 // LIGHTING
+// ==========================================
+
 scene.add(
   new THREE.HemisphereLight(0xb9c9ff, 0x352431, 2.1)
 );
@@ -55,20 +61,23 @@ const moon = new THREE.DirectionalLight(0xffd8c2, 2.5);
 moon.position.set(-12, 20, 10);
 moon.castShadow = true;
 moon.shadow.mapSize.set(1024, 1024);
-moon.shadow.camera.left = -25;
-moon.shadow.camera.right = 25;
-moon.shadow.camera.top = 25;
-moon.shadow.camera.bottom = -25;
+moon.shadow.camera.left = -35;
+moon.shadow.camera.right = 35;
+moon.shadow.camera.top = 35;
+moon.shadow.camera.bottom = -35;
 scene.add(moon);
 
-const ambientGlow = new THREE.PointLight(0x8c638d, 18, 35);
+const ambientGlow = new THREE.PointLight(0x8c638d, 18, 40);
 ambientGlow.position.set(0, 8, 0);
 scene.add(ambientGlow);
 
+// ==========================================
 // MATERIALS
+// ==========================================
+
 const materials = {
   ground: new THREE.MeshStandardMaterial({
-    color: 0x55515d,
+    color: 0x77717c,
     roughness: 0.95
   }),
 
@@ -77,27 +86,31 @@ const materials = {
     roughness: 0.9
   }),
 
-  building: new THREE.MeshStandardMaterial({
-    color: 0x51404b,
-    roughness: 0.85
-  }),
-
   roof: new THREE.MeshStandardMaterial({
-    color: 0x29202d,
-    roughness: 0.9
-  }),
-
-  warm: new THREE.MeshStandardMaterial({
-    color: 0xffc985,
-    emissive: 0xffa84e,
-    emissiveIntensity: 2
+    color: 0x302735,
+    roughness: 0.95
   }),
 
   snow: new THREE.MeshStandardMaterial({
-    color: 0xe3e3e9,
+    color: 0xe3e6ed,
     roughness: 1
+  }),
+
+  wood: new THREE.MeshStandardMaterial({
+    color: 0x65404a,
+    roughness: 0.85
+  }),
+
+  metal: new THREE.MeshStandardMaterial({
+    color: 0x292530,
+    metalness: 0.65,
+    roughness: 0.4
   })
 };
+
+// ==========================================
+// GEOMETRY HELPERS
+// ==========================================
 
 function addBox(width, height, depth, material, x, y, z) {
   const mesh = new THREE.Mesh(
@@ -108,10 +121,301 @@ function addBox(width, height, depth, material, x, y, z) {
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-
   scene.add(mesh);
 
   return mesh;
+}
+
+function addSphere(radius, material, x, y, z) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 16, 12),
+    material
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+
+  return mesh;
+}
+
+function addCylinder(
+  radiusTop,
+  radiusBottom,
+  height,
+  material,
+  x,
+  y,
+  z
+) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      radiusTop,
+      radiusBottom,
+      height,
+      10
+    ),
+    material
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+
+  return mesh;
+}
+
+// ==========================================
+// WINDOWS
+// ==========================================
+
+function addWindow(x, y, z, width = 1, height = 1.25) {
+  const frame = new THREE.MeshStandardMaterial({
+    color: 0x49313b,
+    roughness: 0.8
+  });
+
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0xffd49a,
+    emissive: 0xffa84e,
+    emissiveIntensity: 1.8,
+    roughness: 0.4
+  });
+
+  addBox(width + 0.18, height + 0.18, 0.12,
+    frame, x, y, z);
+
+  addBox(width, height, 0.08,
+    glass, x, y, z + 0.08);
+
+  addBox(0.07, height, 0.1,
+    frame, x, y, z + 0.14);
+
+  addBox(width, 0.07, 0.1,
+    frame, x, y, z + 0.14);
+}
+
+// ==========================================
+// HOUSES
+// ==========================================
+
+function addHouse(x, z, width, height, depth, color) {
+  const wall = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.9
+  });
+
+  const trim = new THREE.MeshStandardMaterial({
+    color: 0x382a35,
+    roughness: 0.8
+  });
+
+  addBox(width, height, depth,
+    wall, x, height / 2, z);
+
+  addBox(width + 0.2, 0.3, depth + 0.2,
+    trim, x, 0.15, z);
+
+  // Roof
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(width * 0.78, 3, 4),
+    materials.roof
+  );
+
+  roof.position.set(x, height + 1.5, z);
+  roof.rotation.y = Math.PI / 4;
+  roof.castShadow = true;
+  scene.add(roof);
+
+  // Snow roof
+  const snowRoof = new THREE.Mesh(
+    new THREE.ConeGeometry(width * 0.8, 0.35, 4),
+    materials.snow
+  );
+
+  snowRoof.position.set(x, height + 2.95, z);
+  snowRoof.rotation.y = Math.PI / 4;
+  scene.add(snowRoof);
+
+  // Front door
+  addBox(1.1, 2.1, 0.16,
+    trim, x, 1.05, z + depth / 2 + 0.1);
+
+  addSphere(
+    0.07,
+    new THREE.MeshStandardMaterial({
+      color: 0xd8b276,
+      metalness: 0.7
+    }),
+    x + 0.35,
+    1.05,
+    z + depth / 2 + 0.2
+  );
+
+  // Windows
+  addWindow(
+    x - width * 0.28,
+    height * 0.55,
+    z + depth / 2 + 0.08
+  );
+
+  addWindow(
+    x + width * 0.28,
+    height * 0.55,
+    z + depth / 2 + 0.08
+  );
+
+  // Chimney
+  addBox(
+    0.7, 1.8, 0.7,
+    trim,
+    x + width * 0.28,
+    height + 2.1,
+    z - 0.3
+  );
+
+  addBox(
+    0.9, 0.2, 0.9,
+    materials.snow,
+    x + width * 0.28,
+    height + 3,
+    z - 0.3
+  );
+}
+
+// ==========================================
+// PINE TREES
+// ==========================================
+
+function addPineTree(x, z, height = 5) {
+  const trunk = new THREE.MeshStandardMaterial({
+    color: 0x49352f
+  });
+
+  const leaves = new THREE.MeshStandardMaterial({
+    color: 0x244b45,
+    roughness: 1
+  });
+
+  addCylinder(
+    0.18, 0.25, height * 0.35,
+    trunk,
+    x, height * 0.175, z
+  );
+
+  for (let i = 0; i < 3; i++) {
+    const radius = height * (0.35 - i * 0.075);
+    const treeHeight = height * 0.48;
+    const treeY = height * 0.25 + i * height * 0.2;
+
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(radius, treeHeight, 7),
+      leaves
+    );
+
+    cone.position.set(x, treeY, z);
+    cone.castShadow = true;
+    scene.add(cone);
+
+    const snow = new THREE.Mesh(
+      new THREE.ConeGeometry(radius * 0.8, height * 0.12, 7),
+      materials.snow
+    );
+
+    snow.position.set(x, treeY + height * 0.17, z);
+    scene.add(snow);
+  }
+}
+
+// ==========================================
+// STREET LAMPS
+// ==========================================
+
+function addStreetLamp(x, z) {
+  addCylinder(
+    0.07, 0.1, 3.2,
+    materials.metal,
+    x, 1.6, z
+  );
+
+  addBox(
+    0.75, 0.1, 0.1,
+    materials.metal,
+    x, 3.1, z
+  );
+
+  addBox(
+    0.55, 0.65, 0.55,
+    materials.metal,
+    x + 0.3, 2.75, z
+  );
+
+  const glow = new THREE.MeshStandardMaterial({
+    color: 0xffd49c,
+    emissive: 0xffa34f,
+    emissiveIntensity: 3
+  });
+
+  addSphere(0.2, glow, x + 0.3, 2.75, z);
+
+  const light = new THREE.PointLight(
+    0xffbd80,
+    2.2,
+    9
+  );
+
+  light.position.set(x + 0.3, 2.7, z);
+  scene.add(light);
+}
+
+// ==========================================
+// BENCH
+// ==========================================
+
+function addBench(x, z) {
+  addBox(2.4, 0.16, 0.65,
+    materials.wood, x, 0.65, z);
+
+  addBox(2.4, 0.15, 0.16,
+    materials.wood, x, 1.1, z - 0.23);
+
+  addBox(2.4, 0.15, 0.16,
+    materials.wood, x, 1.1, z + 0.23);
+
+  addBox(0.14, 0.7, 0.14,
+    materials.metal, x - 0.9, 0.35, z);
+
+  addBox(0.14, 0.7, 0.14,
+    materials.metal, x + 0.9, 0.35, z);
+}
+
+// ==========================================
+// NEW YEAR GARLAND
+// ==========================================
+
+function addGarland(x1, x2, y, z) {
+  const colors = [
+    0xffc16e,
+    0xe98b9f,
+    0x8ac7c1,
+    0xffe7bd
+  ];
+
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    const x = x1 + (x2 - x1) * t;
+    const drop = Math.sin(t * Math.PI) * 0.8;
+    const color = colors[i % colors.length];
+
+    const bulbMaterial = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 2
+    });
+
+    addSphere(0.09, bulbMaterial, x, y - drop, z);
+  }
 }
 
 // ==========================================
@@ -119,6 +423,7 @@ function addBox(width, height, depth, material, x, y, z) {
 // ==========================================
 
 function buildWorld() {
+  // Ground
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(150, 150),
     materials.ground
@@ -128,138 +433,136 @@ function buildWorld() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Main square
-  addBox(18, 0.12, 18, materials.road, 0, 0.06, 0);
+  // Road
+  addBox(
+    9, 0.12, 100,
+    materials.road,
+    0, 0.06, 0
+  );
+
+  // Town square
+  addBox(
+    22, 0.16, 22,
+    new THREE.MeshStandardMaterial({
+      color: 0x514c57,
+      roughness: 0.9
+    }),
+    0, 0.08, 0
+  );
+
+  // Sidewalk
+  const sidewalk = new THREE.MeshStandardMaterial({
+    color: 0x8c8490,
+    roughness: 1
+  });
+
+  addBox(2, 0.2, 100, sidewalk, -5.5, 0.1, 0);
+  addBox(2, 0.2, 100, sidewalk, 5.5, 0.1, 0);
 
   // Clock tower
-  addBox(3, 12, 3, materials.building, 0, 6, -17);
+  const towerMaterial = new THREE.MeshStandardMaterial({
+    color: 0x69515a,
+    roughness: 0.9
+  });
 
-  const clockFace = new THREE.Mesh(
-    new THREE.CircleGeometry(1.05, 40),
-    new THREE.MeshStandardMaterial({
-      color: 0xf1dfc6,
-      emissive: 0x4b2a32,
-      emissiveIntensity: 0.3
-    })
+  addBox(
+    4, 13, 4,
+    towerMaterial,
+    0, 6.5, -19
   );
 
-  clockFace.position.set(0, 9, -15.44);
-  scene.add(clockFace);
-
-  addBox(0.07, 0.65, 0.04, materials.roof, 0, 9.25, -15.39);
-
-  const hand = addBox(
-    0.55, 0.07, 0.04,
+  addBox(
+    4.5, 0.3, 4.5,
     materials.roof,
-    0.25, 9, -15.38
+    0, 12.9, -19
   );
-
-  hand.rotation.z = -0.5;
 
   const towerRoof = new THREE.Mesh(
-    new THREE.ConeGeometry(2.7, 3, 4),
+    new THREE.ConeGeometry(3.3, 4, 4),
     materials.roof
   );
 
-  towerRoof.position.set(0, 13.4, -17);
+  towerRoof.position.set(0, 15, -19);
   towerRoof.rotation.y = Math.PI / 4;
+  towerRoof.castShadow = true;
   scene.add(towerRoof);
 
-  // Buildings
-  const buildingPositions = [
-    [-15, -12],
-    [15, -12],
-    [-17, 5],
-    [17, 5],
-    [-14, 17],
-    [14, 17],
-    [-25, -20],
-    [25, -20]
-  ];
+  // Clock
+  const clockFace = new THREE.Mesh(
+    new THREE.CircleGeometry(1.2, 48),
+    new THREE.MeshStandardMaterial({
+      color: 0xf2dfbd,
+      roughness: 0.6
+    })
+  );
 
-  buildingPositions.forEach(([x, z], index) => {
-    const width = index % 2 === 0 ? 7 : 9;
-    const height = 5 + (index % 3);
+  clockFace.position.set(0, 9, -16.94);
+  scene.add(clockFace);
 
-    addBox(
-      width, height, 7,
-      materials.building,
-      x, height / 2, z
-    );
+  addBox(
+    0.08, 0.75, 0.05,
+    materials.roof,
+    0, 9.2, -16.88
+  );
 
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(width * 0.75, 3, 4),
-      materials.roof
-    );
+  addBox(
+    0.65, 0.08, 0.05,
+    materials.roof,
+    0.25, 9, -16.87
+  );
 
-    roof.position.set(x, height + 1.5, z);
-    roof.rotation.y = Math.PI / 4;
-    scene.add(roof);
-
-    for (let floor = 0; floor < 2; floor++) {
-      const windowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.9, 1.1),
-        materials.warm
-      );
-
-      windowMesh.position.set(
-        x,
-        2 + floor * 2,
-        z + 3.53
-      );
-
-      scene.add(windowMesh);
-    }
-  });
+  // Houses
+  addHouse(-17, -12, 8, 6, 8, 0x805c68);
+  addHouse(17, -12, 8, 7, 8, 0x675b70);
+  addHouse(-19, 9, 9, 6, 8, 0x8b685d);
+  addHouse(19, 9, 9, 7, 8, 0x6c626f);
+  addHouse(-27, -25, 8, 7, 8, 0x786174);
+  addHouse(27, -25, 8, 6, 8, 0x92705e);
+  addHouse(-28, 23, 9, 8, 8, 0x79677c);
+  addHouse(28, 23, 9, 7, 8, 0x80635e);
 
   // Street lamps
-  const lampPositions = [
-    [-7, -7],
-    [7, -7],
-    [-7, 7],
-    [7, 7],
-    [-13, 0],
-    [13, 0],
-    [0, -11]
-  ];
-
-  lampPositions.forEach(([x, z]) => {
-    addBox(
-      0.15, 3, 0.15,
-      materials.roof,
-      x, 1.5, z
-    );
-
-    const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, 12, 12),
-      materials.warm
-    );
-
-    bulb.position.set(x, 3.1, z);
-    scene.add(bulb);
-
-    const lampLight = new THREE.PointLight(
-      0xffbd80, 3, 8
-    );
-
-    lampLight.position.set(x, 3.1, z);
-    scene.add(lampLight);
-  });
+  [
+    [-8, -8],
+    [8, -8],
+    [-8, 8],
+    [8, 8],
+    [-7, -22],
+    [7, -22],
+    [-7, 22],
+    [7, 22]
+  ].forEach(([x, z]) => addStreetLamp(x, z));
 
   // Benches
-  [-5, 5].forEach((x) => {
-    addBox(2.4, 0.18, 0.7, materials.roof, x, 0.65, 4);
-    addBox(2.4, 0.8, 0.15, materials.roof, x, 1.05, 4.28);
-    addBox(0.15, 0.6, 0.15, materials.roof, x - 0.9, 0.3, 4);
-    addBox(0.15, 0.6, 0.15, materials.roof, x + 0.9, 0.3, 4);
+  addBench(-5, 5);
+  addBench(5, 5);
+
+  // Trees
+  [
+    [-12, -15, 7],
+    [12, -15, 6],
+    [-13, 15, 7],
+    [13, 15, 7],
+    [-25, -10, 8],
+    [25, -10, 8],
+    [-25, 15, 7],
+    [25, 15, 8],
+    [-10, 28, 6],
+    [10, 28, 6]
+  ].forEach(([x, z, height]) => {
+    addPineTree(x, z, height);
   });
 
+  // New Year lights
+  addGarland(-7, 7, 5, -8);
+  addGarland(-7, 7, 5, 8);
+
   // Snow patches
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 65; i++) {
     const snow = new THREE.Mesh(
       new THREE.CircleGeometry(
         0.5 + Math.random() * 1.2,
-        12
+        14
       ),
       materials.snow
     );
@@ -267,9 +570,9 @@ function buildWorld() {
     snow.rotation.x = -Math.PI / 2;
 
     snow.position.set(
-      (Math.random() - 0.5) * 45,
-      0.13,
-      (Math.random() - 0.5) * 45
+      (Math.random() - 0.5) * 65,
+      0.17,
+      (Math.random() - 0.5) * 65
     );
 
     scene.add(snow);
@@ -302,6 +605,8 @@ function buildWorld() {
   );
 
   scene.add(stars);
+
+  console.log("[NYR] Anime cinematic winter town ready.");
 }
 
 // ==========================================
@@ -319,7 +624,6 @@ async function loadGLB(name, path, targetHeight) {
   const character = await loadCharacter(path, targetHeight);
 
   character.model.name = name;
-
   scene.add(character.model);
 
   characters[name] = {
@@ -351,10 +655,7 @@ function chooseAnimation(type) {
   );
 
   if (!found) {
-    if (type !== "idle") {
-      chooseAnimation("idle");
-    }
-
+    if (type !== "idle") chooseAnimation("idle");
     return;
   }
 
@@ -371,6 +672,10 @@ function chooseAnimation(type) {
 }
 
 let yaw = 0;
+
+// ==========================================
+// POV
+// ==========================================
 
 function selectPOV(name) {
   if (!characters[name]) {
@@ -393,7 +698,7 @@ function selectPOV(name) {
 }
 
 // ==========================================
-// PLAYER INPUT
+// INPUT
 // ==========================================
 
 const keys = {};
@@ -441,9 +746,6 @@ let lastPointerY = 0;
 renderer.domElement.addEventListener("pointerdown", (event) => {
   if (event.pointerType === "mouse" && event.button !== 0) return;
 
-  // Avoid starting camera drag on mobile controls.
-  if (event.target.closest("#mobile-controls")) return;
-
   dragging = true;
   lastPointerX = event.clientX;
   lastPointerY = event.clientY;
@@ -477,7 +779,7 @@ renderer.domElement.addEventListener("pointerup", stopCameraDrag);
 renderer.domElement.addEventListener("pointercancel", stopCameraDrag);
 
 // ==========================================
-// VIRTUAL JOYSTICK
+// JOYSTICK
 // ==========================================
 
 const joystickArea = document.getElementById("joystick-area");
@@ -513,7 +815,6 @@ function releaseJoystick() {
   joystickPointer = null;
   joystickX = 0;
   joystickY = 0;
-
   joystickKnob.style.transform = "translate(0, 0)";
 }
 
@@ -522,7 +823,6 @@ joystickArea.addEventListener("pointerdown", (event) => {
 
   joystickPointer = event.pointerId;
   joystickArea.setPointerCapture(event.pointerId);
-
   updateJoystick(event);
 });
 
@@ -560,7 +860,7 @@ runButton.addEventListener("lostpointercapture", () => {
 });
 
 // ==========================================
-// PLAYER MOVEMENT
+// MOVEMENT
 // ==========================================
 
 const clock = new THREE.Clock();
@@ -581,7 +881,6 @@ function updatePlayer(delta) {
     joystickX;
 
   const input = new THREE.Vector2(sideInput, forwardInput);
-
   const moving = input.length() > 0.12;
 
   const running =
@@ -605,10 +904,7 @@ function updatePlayer(delta) {
 
     const speed = running ? 5 : 2.5;
 
-    model.position.addScaledVector(
-      direction,
-      speed * delta
-    );
+    model.position.addScaledVector(direction, speed * delta);
 
     const targetRotation = Math.atan2(
       direction.x,
@@ -629,25 +925,14 @@ function updatePlayer(delta) {
     chooseAnimation("idle");
   }
 
-  model.position.x = THREE.MathUtils.clamp(
-    model.position.x,
-    -35,
-    35
-  );
+  model.position.x = THREE.MathUtils.clamp(model.position.x, -35, 35);
+  model.position.z = THREE.MathUtils.clamp(model.position.z, -35, 35);
 
-  model.position.z = THREE.MathUtils.clamp(
-    model.position.z,
-    -35,
-    35
-  );
-
-  if (activeMixer) {
-    activeMixer.update(delta);
-  }
+  if (activeMixer) activeMixer.update(delta);
 }
 
 // ==========================================
-// THIRD-PERSON CAMERA
+// THIRD PERSON CAMERA
 // ==========================================
 
 function updateCamera(delta) {
@@ -732,8 +1017,6 @@ async function startGame() {
 
     selectPOV(pov);
 
-    camera.position.set(0, 4, 7);
-
     loadingProgress.style.width = "100%";
     loadingMessage.textContent = "Welcome to New Year Romance.";
 
@@ -752,7 +1035,6 @@ async function startGame() {
     console.error("[NYR] Game initialization failed:", error);
 
     loadingMessage.textContent = "Unable to start the game.";
-
     loadingError.textContent =
       error.message || "Unknown loading error.";
 
@@ -766,17 +1048,10 @@ async function startGame() {
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
-
   camera.updateProjectionMatrix();
 
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.5)
-  );
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 });
 
 // ==========================================
