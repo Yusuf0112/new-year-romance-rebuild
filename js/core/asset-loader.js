@@ -11,13 +11,23 @@ export function loadCharacter(path, targetHeight = 1.8) {
       (gltf) => {
         const model = gltf.scene;
 
+        // Reset transform sebelum mengukur ukuran asli.
+        model.scale.setScalar(1);
+        model.position.set(0, 0, 0);
+
         const bounds = new THREE.Box3().setFromObject(model);
         const originalHeight = bounds.max.y - bounds.min.y;
 
-        if (originalHeight > 0) {
-          model.scale.setScalar(targetHeight / originalHeight);
+        if (!Number.isFinite(originalHeight) || originalHeight <= 0) {
+          reject(new Error("Ukuran model GLB tidak valid."));
+          return;
         }
 
+        // Normalisasi tinggi karakter.
+        const scaleFactor = targetHeight / originalHeight;
+        model.scale.setScalar(scaleFactor);
+
+        // Posisikan kaki tepat di atas ground.
         const scaledBounds = new THREE.Box3().setFromObject(model);
         model.position.y -= scaledBounds.min.y;
 
@@ -29,12 +39,16 @@ export function loadCharacter(path, targetHeight = 1.8) {
         });
 
         const mixer = new THREE.AnimationMixer(model);
-
         const actions = {};
 
         gltf.animations.forEach((clip) => {
           actions[clip.name.toLowerCase()] = mixer.clipAction(clip);
         });
+
+        console.log("Character loaded:", path);
+        console.log("Original height:", originalHeight);
+        console.log("Scale factor:", scaleFactor);
+        console.log("Final height:", targetHeight);
 
         resolve({
           model,
