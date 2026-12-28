@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b13">
+  <title>New Year Romance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+  <main id="app">
+
+    <section class="screen active" id="home-screen">
+      <div class="background-glow"></div>
+
+      <header class="topbar">
+        <div class="brand">NYR<span>.</span></div>
+        <div class="top-label">AN INTERACTIVE LOVE STORY</div>
+      </header>
+
+      <div class="hero">
+        <p class="eyebrow">SOME STORIES NEVER REALLY END</p>
+
+        <h1>New Year<br><em>Romance</em></h1>
+
+        <p class="hero-description">
+          Four years apart. One winter night.
+          One chance to find what was left behind.
+        </p>
+
+        <button class="primary-button" id="start-button">
+          BEGIN YOUR STORY <span>→</span>
+        </button>
+
+        <p class="version">A CINEMATIC 3D ADVENTURE · CHAPTER 01</p>
+      </div>
+
+      <footer class="footer">
+        <span>YUSUF & SALL</span>
+        <span>DECEMBER 31 — NEW YEAR'S EVE</span>
+      </footer>
+    </section>
+
+    <section class="screen" id="pov-screen">
+      <header class="topbar">
+        <div class="brand">NYR<span>.</span></div>
+        <button class="back-button" id="back-button">← BACK</button>
+      </header>
+
+      <div class="selection-content">
+        <p class="eyebrow">TWO HEARTS. TWO PERSPECTIVES.</p>
+        <h2>Choose your<br><em>perspective.</em></h2>
+
+        <div class="character-options">
+
+          <button class="character-card" data-pov="yusuf">
+            <div class="character-portrait yusuf-portrait">
+              <span class="portrait-initial">Y</span>
+            </div>
+            <div class="character-info">
+              <span class="character-number">01 / MALE POV</span>
+              <h3>Yusuf</h3>
+              <p>The one who left without saying goodbye.</p>
+              <span class="select-label">SELECT YUSUF →</span>
+            </div>
+          </button>
+
+          <button class="character-card" data-pov="sall">
+            <div class="character-portrait sall-portrait">
+              <span class="portrait-initial">S</span>
+            </div>
+            <div class="character-info">
+              <span class="character-number">02 / FEMALE POV</span>
+              <h3>Sall</h3>
+              <p>The one who stayed with unanswered questions.</p>
+              <span class="select-label">SELECT SALL →</span>
+            </div>
+          </button>
+
+        </div>
+
+        <p class="selection-note">
+          Your chosen perspective will shape the entire story.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
